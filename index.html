@@ -120,11 +120,19 @@ input[type=range]{width:100%;height:32px;accent-color:var(--hit)}
 #toast{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;background:var(--ink);color:var(--card);border-radius:10px;padding:6px 8px 6px 16px;display:flex;gap:10px;align-items:center;z-index:8;max-width:92vw;min-height:44px}#toast button{background:none;color:inherit;text-decoration:underline}
 #attr{position:absolute;left:364px;bottom:6px;font-size:13px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}#attr a{color:inherit}
 #fold{display:none}
+#nav{position:absolute;left:364px;top:12px;display:flex;gap:8px}#nav button{height:52px;border-radius:12px;background:var(--card);box-shadow:0 4px 18px #0003;padding:0 16px}#nav button[aria-expanded=true]{background:var(--deep);color:var(--on)}
+.pane{position:absolute;z-index:6;left:364px;top:76px;bottom:30px;width:min(780px,calc(100% - 440px));background:var(--card);border-radius:14px;box-shadow:0 6px 30px #0003;display:flex;flex-direction:column;overflow:hidden}
+.pane header{padding:16px;display:grid;gap:14px;border-bottom:1px solid var(--line)}#hist .stats{grid-template-columns:repeat(4,auto);margin:0}#hist .stats b{font-size:24px}
+select{font:inherit;color:inherit;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 8px}
+.pl{flex:1;overflow:auto;padding:0 16px 16px}.pl h3{font-size:18px;margin:18px 0 4px}
+#ul li{gap:10px}#ul li>button:first-child{padding:9px 6px}#ul li>button:first-child:hover{background:var(--fill)}#ul li>button:last-child{flex:none;min-width:104px}#huts .bar{margin:0}
+#hl li>button{grid-template-columns:86px minmax(0,1fr) 68px 78px 78px 92px;gap:10px;align-items:center;font-weight:500;padding:11px 6px}#hl li>button:hover{background:var(--fill)}#hl li b{font-weight:600}#hl li .r{text-align:right}#hl li small{display:block}
+@media(max-width:1180px){#hl li>button{grid-template-columns:repeat(4,auto);justify-content:start;gap:2px 16px}#hl li b{grid-column:1/-1;order:-1}#hl li .d{grid-column:1/-1}#hl li .r{text-align:left}#hist .stats{grid-template-columns:1fr 1fr;gap:8px 16px}}
 @media(max-width:860px){
 #panel{left:0;right:0;bottom:0;top:auto;width:auto;height:44%;border-radius:16px 16px 0 0}#panel.min{height:auto}#panel.min #body,#panel.min .find{display:none}
 #panel header{padding:12px 16px;gap:10px}h1{font-size:22px}#fold{display:block}
-#card{left:8px;right:8px;bottom:8px;width:auto;max-height:56%;z-index:4}#attr{left:8px;top:8px;bottom:auto;max-width:calc(100% - 270px)}
-#toast{bottom:auto;top:76px}}
+#card{left:8px;right:8px;bottom:8px;width:auto;max-height:56%;z-index:4}#attr{left:8px;bottom:calc(44% + 6px);max-width:calc(100% - 80px)}
+#toast{bottom:auto;top:76px}#panel.min~#attr{bottom:80px}#nav{left:8px;top:72px}#nav button{height:44px;padding:0 12px}.pane{inset:0;width:auto;border-radius:0;z-index:7}}
 @media(max-width:420px){#tools button{padding:0 9px}}
 </style>
 </head>
@@ -146,6 +154,11 @@ input[type=range]{width:100%;height:32px;accent-color:var(--hit)}
   <div class="row"><button id="exp">Zapisz kopię</button><button id="imp">Wczytaj kopię</button><input type="file" id="file" accept=".json,application/json" hidden></div>
  </div>
 </section>
+<div id="nav"><button id="hbtn" aria-expanded="false" aria-controls="hist">Historia tras</button><button id="ubtn" aria-expanded="false" aria-controls="huts">Schroniska</button></div>
+<section id="huts" class="pane" hidden aria-label="Schroniska"><header><div class="row"><h2 class="g">Schroniska</h2><button id="ux" class="x" aria-label="Zamknij schroniska">×</button></div><div><div id="us" style="margin-bottom:6px"></div><div class="bar"><i id="ub"></i></div></div>
+<div class="row"><select id="uf" aria-label="Które schroniska"><option value="all">Wszystkie</option><option value="no">Jeszcze nie byłem</option><option value="yes">Byłem</option></select></div></header><div id="ul" class="pl"></div></section>
+<section id="hist" class="pane" hidden aria-label="Historia tras"><header><div class="row"><h2 class="g">Historia tras</h2><button id="hx" class="x" aria-label="Zamknij historię">×</button></div><div class="stats" id="hs"></div>
+<div class="row"><select id="hy" aria-label="Rok"></select><select id="ho" aria-label="Kolejność"><option value="date">Od najnowszych</option><option value="old">Od najstarszych</option><option value="l">Najdłuższe</option><option value="u">Najwięcej podejść</option><option value="m">Najdłuższy czas</option></select></div></header><div id="hl" class="pl"></div></section>
 <div id="tools"><div role="group" aria-label="Podkład"><button id="m1">Satelita</button><button id="m0">Mapa</button></div><div><button id="more" aria-expanded="false">Opcje</button></div></div>
 <div id="zoom"><button id="zi" aria-label="Przybliż">+</button><button id="zo" aria-label="Oddal">−</button><button id="north" aria-label="Obróć na północ" title="Północ na górze">N</button><button id="home" aria-label="Pokaż całe Tatry" title="Całe Tatry">⌂</button></div>
 <div id="opts" hidden>
@@ -6841,7 +6854,7 @@ const today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()
 const dpl=s=>s?s.split('-').reverse().join('.'):'bez daty';
 const norm=s=>s.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const COL={r:['#e1261c','czerwony'],b:['#1f6fe0','niebieski'],g:['#16a045','zielony'],y:['#ffd21f','żółty'],k:['#111111','czarny']};
-const KIND={peak:'Szczyt',pass:'Przełęcz',hut:'Schronisko',lake:'Staw lub jezioro',fall:'Wodospad',post:'Węzeł szlaków',town:'Miejscowość',lift:'Stacja kolejki',pin:'Własny punkt',place:'Miejsce',cave:'Jaskinia'};
+const KIND={peak:'Szczyt',pass:'Przełęcz',hut:'Schronisko',shelter:'Koliba lub szałas',lake:'Staw lub jezioro',fall:'Wodospad',post:'Węzeł szlaków',town:'Miejscowość',lift:'Stacja kolejki',pin:'Własny punkt',place:'Miejsce',cave:'Jaskinia'};
 const FAMOUS=new Set('Rysy|Giewont|Wielki Giewont|Kasprowy Wierch|Świnica|Gerlach|Łomnica|Krywań|Kriváň|Morskie Oko|Wołowiec|Bystra|Sławkowski Szczyt|Granaty|Kozi Wierch|Czerwone Wierchy|Ciemniak|Hawrań|Lodowy Szczyt|Zawrat|Murowaniec|Szpiglasowy Wierch|Barańec|Banówka|Mięguszowiecki Szczyt Wielki|Zakopane|Štrbské Pleso|Schronisko PTTK w Dolinie Pięciu Stawów Polskich|Trzydniowiański Wierch|Nosal|Koprowy Wierch'.split('|'));
 const START=new Set(['Kuźnice','Palenica Białczańska','Łysa Polana','Siwa Polana','Brzeziny','Podbanské','Starý Smokovec','Tatranská Lomnica']);
 const pref=Object.assign({mode:1,ex:1.3,tr:true,lb:true,pl:true,dn:false,cam:null,auto:true},store.get('pref',{}));
@@ -6897,9 +6910,11 @@ for(let j0=0;j0<ny;j0+=CH)for(let i0=0;i0<nx;i0+=CH){const a=Math.min(CH,nx-i0),
 /* ---------- sieć szlaków ---------- */
 prog(75,'Rozkładam szlaki');
 const P=TATRY.p.map(([id,n,alt,k,x,y,e,on,pr])=>({id,n,alt,k,x:x/16,y:y/16,e,on,pr}));
+/* schroniska: hut = prawdziwe, shelter = koliby i szałasy */
+P.forEach(p=>{if(p.k==='post'&&p.n==='Sliezsky dom'){p.k='hut';p.alt='Śląski Dom'}if(p.k!=='hut')return;if(p.n==='Tater-chata')p.k='place';else if(/^(koliba|salaš|košariská|suchý hrádok|búda|sielnická|útulňa)/i.test(p.n))p.k='shelter';else{p.hut=true;p.pol=/^(Schronisko|Stare Schronisko|Murowaniec|Hotel Górski)/.test(p.n)}});
 const PI=new Map(P.map(p=>[p.id,p]));
 const fam=p=>(p.pr||p.e>1800)&&(FAMOUS.has(p.n)||FAMOUS.has(p.alt));
-P.forEach(p=>p.imp=p.k==='town'?[0,0,2,4][p.pr]:p.k==='post'?.4:fam(p)?4:p.k==='hut'?2.6:p.k==='lift'?1:p.k==='place'?(START.has(p.n)?3:p.on?1:.5):p.k==='cave'?.6:p.pr&&p.on?3:p.on?2:p.pr?1.5:p.e>2350&&p.k==='peak'?1:.5);
+P.forEach(p=>p.imp=p.k==='town'?[0,0,2,4][p.pr]:p.k==='post'?.4:fam(p)?4:p.hut?3.2:p.k==='shelter'?1:p.k==='lift'?1:p.k==='place'?(START.has(p.n)?3:p.on?1:.5):p.k==='cave'?.6:p.pr&&p.on?3:p.on?2:p.pr?1.5:p.e>2350&&p.k==='peak'?1:.5);
 P.forEach(p=>p.key=norm(p.n+' '+p.alt));
 const nameOf=p=>pref.pl&&p.alt?p.alt:p.n,other=p=>p.alt?(pref.pl?p.n:p.alt):'';
 const N=TATRY.n.map(([x,y,i])=>({x:x/16,y:y/16,p:i?P[Math.abs(i)-1]:null,near:i>0,adj:[]}));
@@ -6959,6 +6974,26 @@ let done=new Set,seen=new Set,draft=null,sel=null,pinMode=false,tab=0;
 const legIds=t=>(t.legs||[]).map(l=>l.slice(1));
 const sum=legs=>{let l=0,u=0,d=0;for(const x of legs){const s=SI.get(x.slice(1));if(!s)continue;l+=s.len;x[0]==='+'?(u+=s.up,d+=s.dn):(u+=s.dn,d+=s.up)}return{l,u,d}};
 const tSum=t=>t.st||sum(t.legs);
+/* czas: wpisany ręcznie, potem z zegarka, na końcu szacunek */
+const tReal=t=>t.m>0?+t.m:t.st?.m>0?+t.st.m:0;
+const hist=()=>{if($('hist').hidden)return;const all=list('trip').map(t=>{const s=tSum(t),r=tReal(t);return{t,l:s.l,u:s.u,d:s.d,r,m:r||mins(s.l,s.u),y:(t.date||'').slice(0,4)}});
+ const ys=[...new Set(all.map(x=>x.y))].sort().reverse(),cur=$('hy').value;$('hy').replaceChildren(el('option',{value:'all'},'Wszystkie lata'),...ys.map(y=>el('option',{value:y||'none'},y||'Bez daty')));$('hy').value=ys.some(y=>(y||'none')===cur)?cur:'all';
+ const yr=$('hy').value,o=$('ho').value,by=yr==='all'?all:all.filter(x=>(x.y||'none')===yr),dt=x=>x.t.date||'';by.sort((a,b)=>o==='date'?dt(b).localeCompare(dt(a)):o==='old'?(dt(a)||'9').localeCompare(dt(b)||'9'):b[o]-a[o]);
+ const S=k=>by.reduce((n,x)=>n+x[k],0),est=by.filter(x=>!x.r).length;
+ $('hs').replaceChildren(stat(num(by.length),plural(by.length,'wycieczka','wycieczki','wycieczek')),stat(km(S('l')),'łącznie'),stat(num(S('u'))+' m','podejść'),stat(hm(S('m')),est===0?'na szlaku':est===by.length?'na szlaku, szacunek':'na szlaku, część to szacunek'));
+ const row=x=>el('li',{},el('button',{title:'Pokaż na mapie',onclick:()=>{openSel({t:'trip',id:x.t.id},true)}},el('span',{class:'d'},dpl(x.t.date)),el('b',{},x.t.name),el('span',{class:'r'},km(x.l)),el('span',{class:'r'},'↑ '+num(x.u)+' m'),el('span',{class:'r'},'↓ '+num(x.d)+' m'),el('span',{class:'r'},(x.r?'':'ok. ')+hm(x.m))));
+ const out=[];if(o==='date'||o==='old'){let y=null,ul;for(const x of by){if(x.y!==y){y=x.y;out.push(el('h3',{},y||'Bez daty'),ul=el('ul'))}ul.append(row(x))}}else out.push(el('ul',{},...by.map(row)));
+ $('hl').replaceChildren(...(by.length?[...out,est?el('p',{class:'s'},'„ok.” to czas szacowany z długości i podejść. Kliknij trasę, żeby wpisać rzeczywisty.'):'']:[el('p',{class:'empty'},'Tu pojawią się Twoje wycieczki z datą, długością i czasem. Dodaj pierwszą przyciskiem „Dodaj wycieczkę” albo wczytaj plik GPX.')]))};
+const showPane=w=>{if(w&&draft)return toast('Najpierw zapisz albo zamknij trasę.');if(w)closeCard();for(const[i,b]of[['hist','hbtn'],['huts','ubtn']]){$(i).hidden=i!==w;$(b).setAttribute('aria-expanded',i===w)}hist();huts()};
+const huts=()=>{if($('huts').hidden)return;const f=$('uf').value,tr=list('trip'),real=P.filter(p=>p.hut),was=a=>a.filter(p=>seen.has(p.id)).length,n=was(real);
+ $('us').replaceChildren(el('b',{style:'font-size:24px'},n+' z '+real.length),' '+(n===real.length?'schronisk, masz komplet':'schronisk odwiedzonych'));$('ub').style.width=n/real.length*100+'%';
+ const when=p=>{const d=[items['p_'+p.id]?.date,...tr.filter(t=>t.pois?.includes(p.id)).map(t=>t.date)].filter(Boolean).sort();return d.length?'byłeś '+dpl(d.at(-1)):''};
+ const group=(name,a)=>{const v=a.filter(p=>f==='all'||seen.has(p.id)===(f==='yes')).sort((x,y)=>nameOf(x).localeCompare(nameOf(y),'pl'));return v.length?[el('h3',{},name+' ',el('small',{},was(a)+' z '+a.length)),el('ul',{},...v.map(p=>{const on=seen.has(p.id);return el('li',{},el('button',{title:'Pokaż na mapie',onclick:()=>openSel({t:'poi',id:p.id},true)},nameOf(p),el('small',{},[num(p.e)+' m',other(p),on?when(p):''].filter(Boolean).join(', '))),el('button',{class:on?'':'hit','aria-pressed':on,'aria-label':(on?'Odznacz: ':'Byłem tu: ')+nameOf(p),onclick:()=>on?unsee(p.id):see(p.id)},on?'✓ Byłem':'Byłem tu'))}))]:[]};
+ const o=[...group('Polska',real.filter(p=>p.pol)),...group('Słowacja',real.filter(p=>!p.pol)),...group('Koliby i szałasy',P.filter(p=>p.k==='shelter'))];
+ $('ul').replaceChildren(...(o.length?o:[el('p',{class:'empty'},f==='yes'?'Nie masz jeszcze zaznaczonych schronisk. Zmień filtr na „Wszystkie” i kliknij „Byłem tu”.':'Byłeś już we wszystkich.')]))};
+const pTime=v=>{const m=v.trim().match(/^(\d{1,3})(?:\s*(?:[:.,]|h)\s*(\d{1,2})?\s*(?:min|m)?)?$/i);return m&&+(m[2]||0)<60?+m[1]*60+ +(m[2]||0):0};
+const fTime=m=>m>0?Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0'):'';
+const timeIn=(id,val,set)=>el('label',{class:'s'},'Czas przejścia (np. 6:30)',el('input',{type:'text',id,value:fTime(val),placeholder:'godziny:minuty',maxLength:10,onchange:e=>{const v=e.target.value.trim(),m=pTime(v);if(v&&!m){toast('Wpisz czas jako godziny:minuty, na przykład 6:30.');e.target.value=fTime(val);return}set(m)}}));
 function derive(){done=new Set(list('seg').map(s=>s.sid));seen=new Set(list('pt').map(p=>p.pid));list('trip').forEach(t=>{legIds(t).forEach(i=>done.add(i));(t.pois||[]).forEach(i=>seen.add(i))})}
 function lines(){const ds=SG.filter(s=>done.has(s.id));fill(Ldone,ds);fill(Ltrk,list('trip').map(trk).filter(Boolean));const b=pref.dn?ds:SG;fill(Lbase,pref.tr?b:[],1);fill(Lcase,pref.tr?b:[]);dirty()}
 const sig=()=>[...done].sort().join()+list('trip').filter(t=>t.trk).map(t=>t.id).join();let lastSig='';
@@ -6976,7 +7011,7 @@ function side(){
  if(tab===0){r=tr.map(t=>{const s=tSum(t);return row(t.name,`${dpl(t.date)}, ${km(s.l)}, ↑ ${num(s.u)} m`,()=>openSel({t:'trip',id:t.id},true),()=>remove(t.id,'Usunięto wycieczkę'),'Usuń')});e='Nie masz jeszcze wycieczek. Wybierz „Dodaj wycieczkę” i klikaj kolejne miejsca na trasie, a mapa poprowadzi ją po szlakach. Możesz też wczytać plik GPX z Garmin Connect lub Stravy.'}
  if(tab===1){const ex=Object.fromEntries(list('pt').map(p=>[p.pid,p]));r=[...pins.map(p=>row(p.name,'Własny punkt, '+num(dem[(p.y|0)*W+(p.x|0)])+' m',()=>openSel({t:'pin',id:p.id},true),()=>remove(p.id,'Usunięto punkt'),'Usuń')),...pk.sort((a,b)=>b.e-a.e).map(p=>row(nameOf(p),`${KIND[p.k]}, ${num(p.e)} m${ex[p.id]?.date?', '+dpl(ex[p.id].date):''}`,()=>openSel({t:'poi',id:p.id},true),()=>unsee(p.id),'Odznacz'))];e='Kliknij nazwę na mapie albo wyszukaj miejsce i zaznacz „Byłem tu”.'}
  if(tab===2){r=list('seg').filter(s=>SI.has(s.sid)).map(s=>{const g=SI.get(s.sid);return row(segName(g),km(g.len),()=>openSel({t:'seg',id:s.sid},true),()=>remove(s.id,'Odznaczono odcinek'),'Odznacz')});e='Tu pojawią się pojedyncze odcinki. Kliknij szlak na mapie i zaznacz go jako przebyty.'}
- $('list').replaceChildren(...(r.length?r:[el('p',{class:'empty'},e)]));
+ $('list').replaceChildren(...(r.length?r:[el('p',{class:'empty'},e)]));hist();huts();
 }
 const remove=(id,msg)=>{const old=items[id];if(sel&&(sel.id===id))closeCard();put(id,null);toast(msg,'Cofnij',()=>put(id,old))};
 const see=id=>put('p_'+id,{k:'pt',pid:id,date:''});
@@ -6985,11 +7020,11 @@ function toggleSeg(id){const k='s_'+id;if(items[k])return remove(k,'Odznaczono o
 
 /* ---------- karta szczegółów ---------- */
 const top=(t,s)=>el('div',{class:'top'},el('div',{},el('h2',{},t),s?el('div',{class:'s'},s):null),el('button',{class:'x','aria-label':'Zamknij',onclick:()=>draft?cancel():closeCard()},'×'));
-const facts=(l,u,d,m)=>el('div',{class:'facts'},stat(km(l),'długość'),stat('↑ '+num(u)+' m','podejścia'),stat('↓ '+num(d)+' m','zejścia'),stat(hm(m||mins(l,u)),m?'czas z zegarka':'czas, szacunek'));
+const facts=(l,u,d,m,lab)=>el('div',{class:'facts'},stat(km(l),'długość'),stat('↑ '+num(u)+' m','podejścia'),stat('↓ '+num(d)+' m','zejścia'),stat(hm(m||mins(l,u)),m?lab||'czas z zegarka':'czas, szacunek'));
 const sw=c=>el('span',{},...[...c].map(x=>el('span',{class:'sw',style:'--c:'+COL[x][0]})),[...c].map(x=>COL[x][1]).join(', '));
 const card=(...c)=>{$('card').replaceChildren(...c.filter(Boolean));$('card').hidden=false};
 function closeCard(){sel=null;$('card').hidden=true;fill(Lsel,[]);dirty()}
-function openSel(s,go){if(draft)return;sel=s;showCard(s);
+function openSel(s,go){if(draft)return;showPane();sel=s;showCard(s);
  if(s.t==='trip'){const t=items[s.id],a=t.trk?[trk(t)]:legIds(t).map(i=>SI.get(i)).filter(Boolean);fill(Lsel,a);if(go)fit(a)}else if(s.t==='seg'){const g=SI.get(s.id);fill(Lsel,[g]);if(go)fit([g])}else{fill(Lsel,[]);const p=s.t==='pin'?items[s.id]:PI.get(s.id);if(go&&p)flyTo(p.x,p.y,170)}
  if(go&&innerWidth<=860)fold(true);dirty()}
 function showCard(s){
@@ -7001,8 +7036,9 @@ function showCard(s){
   tr.length?el('div',{class:'s'},'Na wycieczce: '+tr.map(t=>t.name).join('; ')):null,
   tr.length&&!own?null:el('button',{class:own?'':'hit',onclick:()=>toggleSeg(g.id)},own?'✓ Przebyty odcinek':'Przeszedłem ten odcinek'))}
  if(s.t==='pin'){const p=items[s.id];if(!p)return closeCard();card(top(p.name,'Własny punkt, '+num(dem[(p.y|0)*W+(p.x|0)])+' m n.p.m.'),el('label',{class:'s'},'Nazwa',el('input',{type:'text',id:'pn',value:p.name,maxLength:80,onchange:e=>e.target.value.trim()&&put(s.id,{...p,name:e.target.value.trim()})})),el('div',{class:'row'},el('button',{class:'g',onclick:()=>startDraft(p)},'Trasa stąd'),el('button',{onclick:()=>remove(s.id,'Usunięto punkt')},'Usuń')))}
- if(s.t==='trip'){const t=items[s.id];if(!t)return closeCard();const f=tSum(t);card(top(t.name,dpl(t.date)+(t.trk?', ślad GPS':'')),facts(f.l,f.u,f.d,f.m),(t.pois||[]).length?el('div',{class:'s'},'Po drodze: '+t.pois.map(i=>PI.get(i)).filter(Boolean).map(nameOf).join(', ')):null,
+ if(s.t==='trip'){const t=items[s.id];if(!t)return closeCard();const f=tSum(t);card(top(t.name,dpl(t.date)+(t.trk?', ślad GPS':'')),facts(f.l,f.u,f.d,tReal(t),t.m>0?'czas przejścia':''),(t.pois||[]).length?el('div',{class:'s'},'Po drodze: '+t.pois.map(i=>PI.get(i)).filter(Boolean).map(nameOf).join(', ')):null,
   el('div',{class:'row'},el('label',{class:'s g'},'Nazwa',el('input',{type:'text',id:'tn2',value:t.name,maxLength:120,onchange:e=>e.target.value.trim()&&put(s.id,{...items[s.id],name:e.target.value.trim()})})),el('label',{class:'s'},'Data',el('input',{type:'date',id:'td2',value:t.date||'',max:today(),onchange:e=>put(s.id,{...items[s.id],date:e.target.value})}))),
+  timeIn('tm2',tReal(t),m=>{const v={...items[s.id]};m?v.m=m:delete v.m;put(s.id,v)}),
   el('button',{onclick:()=>remove(s.id,'Usunięto wycieczkę')},'Usuń wycieczkę'))}
 }
 
@@ -7024,8 +7060,9 @@ function drawDraft(){keep();$('gl').classList.add('pick');const L=dLegs(),f=sum(
   el('div',{class:'row'},el('button',{class:'g',onclick:()=>{draft.steps.pop();drawDraft()}},'Cofnij punkt'),el('button',{class:'g',disabled:st.at(-1).n===st[0].n,onclick:()=>{const o=draft.steps.slice(1).reverse();const base=draft.steps.map(s=>s);o.forEach((s,i)=>draft.steps.push({n:base[base.length-2-i].n,p:base[base.length-2-i].p,legs:[...s.legs].reverse().map(l=>(l[0]==='+'?'-':'+')+l.slice(1))}));drawDraft()}},'Powrót tą samą drogą')),
   el('label',{class:'s'},'Nazwa',el('input',{type:'text',id:'tn',value:draft.name,placeholder:auto,maxLength:120,oninput:e=>{draft.name=e.target.value;keep()}})),
   el('label',{class:'s'},'Data',el('input',{type:'date',id:'td',value:draft.date,max:today(),oninput:e=>{draft.date=e.target.value;keep()}})),
+  timeIn('tm',draft.m||0,m=>{draft.m=m;keep()}),
   pois.length?el('label',{class:'ck'},el('input',{type:'checkbox',id:'ta',checked:pref.auto,onchange:e=>{pref.auto=e.target.checked;savePref()}}),el('span',{},'Zalicz miejsca po drodze ',el('small',{},pois.map(i=>nameOf(PI.get(i))).join(', ')))):null,
-  el('button',{class:'hit',onclick:()=>{const id='t_'+Date.now().toString(36);const v={k:'trip',name:draft.name.trim()||auto,date:draft.date,legs:dLegs(),pois:pref.auto?pois:[]};draft=null;keep();fill(Ldraft,[]);$('gl').classList.remove('pick');tab=0;put(id,v);openSel({t:'trip',id});toast('Zapisano wycieczkę')}},'Zapisz wycieczkę'));
+  el('button',{class:'hit',onclick:()=>{const id='t_'+Date.now().toString(36);const v={k:'trip',name:draft.name.trim()||auto,date:draft.date,legs:dLegs(),pois:pref.auto?pois:[]};if(draft.m>0)v.m=draft.m;draft=null;keep();fill(Ldraft,[]);$('gl').classList.remove('pick');tab=0;put(id,v);openSel({t:'trip',id});toast('Zapisano wycieczkę')}},'Zapisz wycieczkę'));
  dirty()}
 function setPin(v){pinMode=v;$('pin').textContent=v?'Anuluj punkt':'Własny punkt';$('gl').classList.toggle('pick',v||!!draft);if(v)toast('Kliknij na mapie miejsce, które chcesz dodać.')}
 
@@ -7050,15 +7087,17 @@ const LC=$('lab'),g2=LC.getContext('2d');let shown=[];const FAR=[230,420,750,150
 const proj=(x,y,lift)=>{const X=x-CX,Z=y-CY,Y=ground(X,Z)+lift;vv.set(X,Y,Z);const d=vv.distanceTo(cam.position);vv.project(cam);return{sx:(vv.x+1)/2*innerWidth,sy:(1-vv.y)/2*innerHeight,d,z:vv.z,X,Y,Z}};
 const occl=q=>{const c=cam.position,dx=q.X-c.x,dy=q.Y+1.5-c.y,dz=q.Z-c.z,n=Math.min(160,Math.ceil(q.d/5));for(let i=1;i<n;i++){const t=i/n;if(t>.985)break;const x=c.x+dx*t,z=c.z+dz*t;if(Math.abs(x)<CX&&Math.abs(z)<CY&&c.y+dy*t<ground(x,z)-1)return true}return false};
 function pickLabels(){const w=innerWidth,h=innerHeight,cand=[],pins=list('pin').map(p=>({...p,k:'pin',imp:9,n:p.name,alt:''}));
- const selId=sel&&sel.id;for(const p of [...P,...pins]){const mine=p.k==='pin'||seen.has(p.id),s=p.id===selId;if(!pref.lb&&!mine&&!s)continue;if(pref.dn&&!mine&&!s)continue;const X=p.x-CX,Z=p.y-CY,d=Math.hypot(X-cam.position.x,cam.position.y-yOf(p.e),Z-cam.position.z);if(!s&&!mine&&d>FAR[Math.floor(p.imp)>4?4:Math.floor(p.imp)])continue;const q=proj(p.x,p.y,0);if(q.z>1||q.sx<-20||q.sx>w+20||q.sy<0||q.sy>h)continue;cand.push({p,mine,s,v:(s?99:0)+(mine?2.5:0)+p.imp-q.d/1800,q})}
+ const selId=sel&&sel.id;for(const p of [...P,...pins]){const mine=p.k==='pin'||seen.has(p.id),s=p.id===selId;if(!pref.lb&&!mine&&!s)continue;if(pref.dn&&!mine&&!s)continue;const X=p.x-CX,Z=p.y-CY,d=Math.hypot(X-cam.position.x,cam.position.y-yOf(p.e),Z-cam.position.z);if(!s&&!mine&&!p.hut&&d>FAR[Math.floor(p.imp)>4?4:Math.floor(p.imp)])continue;const q=proj(p.x,p.y,0);if(q.z>1||q.sx<-20||q.sx>w+20||q.sy<0||q.sy>h)continue;cand.push({p,mine,s,v:(s?99:0)+(mine?2.5:0)+p.imp-q.d/1800,q})}
  cand.sort((a,b)=>b.v-a.v);const out=[],box=[],max=w<700?22:60;let tests=0;g2.font=FONT;
- for(const c of cand){if(out.length>=max||tests>260)break;const t=nameOf(c.p),tw=c.p.tw?.[t]??((c.p.tw={})[t]=g2.measureText(t).width),x0=c.q.sx-tw/2-5,x1=c.q.sx+tw/2+5,y0=c.q.sy-29,y1=c.q.sy+7;if(!c.s&&box.some(b=>x0<b[2]&&x1>b[0]&&y0<b[3]&&y1>b[1]))continue;tests++;if(!c.s&&occl(c.q))continue;box.push([x0,y0,x1,y1]);c.tw=tw;c.t=t;out.push(c)}
+ for(const c of cand){if(out.length>=max||tests>260)break;if(c.p.hut&&!c.s&&!c.mine&&c.q.d>1500)continue;const t=nameOf(c.p),tw=c.p.tw?.[t]??((c.p.tw={})[t]=g2.measureText(t).width),x0=c.q.sx-tw/2-5,x1=c.q.sx+tw/2+5,y0=c.q.sy-29,y1=c.q.sy+7;if(!c.s&&box.some(b=>x0<b[2]&&x1>b[0]&&y0<b[3]&&y1>b[1]))continue;tests++;if(!c.s&&occl(c.q))continue;box.push([x0,y0,x1,y1]);c.tw=tw;c.t=t;out.push(c)}
+ /* schronisko zawsze ma ikonę, nawet gdy nazwa się nie mieści */
+ const has=new Set(out.map(c=>c.p.id));for(const c of cand)if(c.p.hut&&!has.has(c.p.id)&&!occl(c.q)){c.t='';c.tw=0;out.push(c)}
  shown=out}
 const FONT='600 14px "Barlow Semi Condensed","Arial Narrow",sans-serif';
-function icon(k,x,y,mine){g2.beginPath();if(k==='peak'){g2.moveTo(x,y-6);g2.lineTo(x+6,y+4);g2.lineTo(x-6,y+4)}else if(k==='hut'){g2.moveTo(x,y-7);g2.lineTo(x+6,y-1);g2.lineTo(x+6,y+5);g2.lineTo(x-6,y+5);g2.lineTo(x-6,y-1)}else if(k==='pin'){g2.moveTo(x,y+7);g2.lineTo(x-5,y-1);g2.arc(x,y-3,5.5,Math.PI*.85,Math.PI*.15);}else g2.arc(x,y,4,0,7);g2.closePath();g2.fillStyle=mine?'#ff2f92':({hut:'#8a3b12',lake:'#2b8fd6',fall:'#2b8fd6',town:'#333'}[k]||'#17383a');g2.fill();g2.lineWidth=1.6;g2.strokeStyle='#fff';g2.stroke()}
+function icon(k,x,y,mine,big){if(big){g2.save();g2.translate(x,y);g2.scale(1.4,1.4);icon(k,0,0,mine);g2.restore();return}g2.beginPath();if(k==='peak'){g2.moveTo(x,y-6);g2.lineTo(x+6,y+4);g2.lineTo(x-6,y+4)}else if(k==='hut'||k==='shelter'){g2.moveTo(x,y-7);g2.lineTo(x+6,y-1);g2.lineTo(x+6,y+5);g2.lineTo(x-6,y+5);g2.lineTo(x-6,y-1)}else if(k==='pin'){g2.moveTo(x,y+7);g2.lineTo(x-5,y-1);g2.arc(x,y-3,5.5,Math.PI*.85,Math.PI*.15);}else g2.arc(x,y,4,0,7);g2.closePath();g2.fillStyle=mine?'#ff2f92':({hut:'#c2410c',shelter:'#7a6a58',lake:'#2b8fd6',fall:'#2b8fd6',town:'#333'}[k]||'#17383a');g2.fill();g2.lineWidth=1.6;g2.strokeStyle='#fff';g2.stroke()}
 function drawLabels(){const w=innerWidth,h=innerHeight;g2.clearRect(0,0,w,h);g2.font=FONT;g2.textAlign='center';g2.lineJoin='round';
  if(draft)draft.steps.forEach((s,i)=>{const n=N[s.n],q=proj(n.x,n.y,0);if(q.z>1)return;g2.beginPath();g2.arc(q.sx,q.sy,i&&i<draft.steps.length-1?6:9,0,7);g2.fillStyle='#ff2f92';g2.fill();g2.lineWidth=3;g2.strokeStyle='#fff';g2.stroke()});
- for(let i=shown.length;i--;){const c=shown[i],q=c.q=proj(c.p.x,c.p.y,0);if(q.z>1)continue;icon(c.p.k,q.sx,q.sy,c.mine);g2.lineWidth=c.s?6:4;const sat=pref.mode===1;g2.strokeStyle=c.s?'#d00f74':sat?'#0b1c1ee0':'#ffffffe0';g2.fillStyle=c.s||sat?'#fff':'#10272b';g2.strokeText(c.t,q.sx,q.sy-12);g2.fillText(c.t,q.sx,q.sy-12)}}
+ for(let i=shown.length;i--;){const c=shown[i],q=c.q=proj(c.p.x,c.p.y,0);if(q.z>1)continue;icon(c.p.k,q.sx,q.sy,c.mine,c.p.hut);if(!c.t)continue;g2.lineWidth=c.s?6:4;const sat=pref.mode===1;g2.strokeStyle=c.s?'#d00f74':sat?'#0b1c1ee0':'#ffffffe0';g2.fillStyle=c.s||sat?'#fff':'#10272b';g2.strokeText(c.t,q.sx,q.sy-12);g2.fillText(c.t,q.sx,q.sy-12)}}
 const labelAt=(x,y)=>shown.find(c=>(Math.abs(x-c.q.sx)<c.tw/2+4&&y>c.q.sy-28&&y<c.q.sy-6)||Math.hypot(x-c.q.sx,y-c.q.sy)<11);
 
 /* ---------- klikanie ---------- */
@@ -7071,14 +7110,15 @@ $('gl').addEventListener('pointerup',e=>{const d=dn;dn=null;if(!d||d.b||fingers>
  if(l)return openSel({t:l.p.k==='pin'?'pin':'poi',id:l.p.id});
  const s=h&&(pref.tr||pref.dn)&&nearSeg(h.x+CX,h.z+CY,tol(h));if(s&&(!pref.dn||done.has(s.id)))openSel({t:'seg',id:s.id});else closeCard()});
 let mv=0;$('gl').addEventListener('pointermove',e=>{if(e.buttons||e.pointerType!=='mouse'||performance.now()-mv<60)return;mv=performance.now();let o=!!labelAt(e.clientX,e.clientY);if(!o&&!draft){const h=hit(e.clientX,e.clientY);o=!!(h&&nearSeg(h.x+CX,h.z+CY,tol(h)))}$('gl').classList.toggle('hot',o)});
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(pinMode)setPin(false);else if(!$('opts').hidden)$('more').click();else if(draft)cancel();else closeCard()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('hist').hidden||!$('huts').hidden)showPane();else if(pinMode)setPin(false);else if(!$('opts').hidden)$('more').click();else if(draft)cancel();else closeCard()}});
 
 /* ---------- panel ---------- */
 let ri=0;const choose=p=>{$('res').hidden=true;$('q').value='';$('q').blur();if(draft){addStep(p.x,p.y,p.id);flyTo(p.x,p.y,300)}else openSel({t:'poi',id:p.id},true)};
 const find=()=>{const q=norm($('q').value.trim());if(q.length<2)return[];return P.map(p=>{const i=p.key.indexOf(q);return i<0?null:[p,(i===0||p.key[i-1]===' '?4:0)+(norm(nameOf(p))===q?4:0)+p.imp]}).filter(Boolean).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0])};
 const results=()=>{const r=find();ri=Math.min(ri,Math.max(0,r.length-1));$('res').hidden=$('q').value.trim().length<2;$('res').replaceChildren(...(r.length?r.map((p,i)=>el('button',{class:i===ri?'sel':'',onclick:()=>choose(p)},el('span',{style:'flex:1'},(seen.has(p.id)?'✓ ':'')+nameOf(p)),el('small',{},KIND[p.k]+', '+num(p.e)+' m'))):[el('p',{class:'s',style:'padding:4px 12px'},'Nie ma takiego miejsca na mapie.')]))};
 $('q').oninput=()=>{ri=0;results()};$('q').onkeydown=e=>{const r=find();if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();ri=(ri+(e.key==='ArrowDown'?1:-1)+r.length)%Math.max(1,r.length);results()}else if(e.key==='Enter'&&r[ri])choose(r[ri])};
-$('add').onclick=()=>{if(innerWidth<=860)fold(true);draft?drawDraft():startDraft()};$('pin').onclick=()=>{if(draft)return toast('Najpierw zapisz albo zamknij trasę.');closeCard();setPin(!pinMode)};
+$('hbtn').onclick=()=>showPane($('hist').hidden?'hist':null);$('ubtn').onclick=()=>showPane($('huts').hidden?'huts':null);$('hx').onclick=$('ux').onclick=()=>showPane();$('uf').onchange=huts;$('hy').onchange=$('ho').onchange=hist;
+$('add').onclick=()=>{showPane();if(innerWidth<=860)fold(true);draft?drawDraft():startDraft()};$('pin').onclick=()=>{showPane();if(draft)return toast('Najpierw zapisz albo zamknij trasę.');closeCard();setPin(!pinMode)};
 $('gpx').onclick=()=>$('gf').click();$('gf').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)importTracks(f)};addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].filter(f=>/\.(gpx|tcx)$/i.test(f.name));if(f.length)importTracks(f)});
 [0,1,2].forEach(i=>$('t'+i).onclick=()=>{tab=i;side()});
 const fold=v=>{$('panel').classList.toggle('min',v);$('fold').textContent=v?'Rozwiń':'Zwiń';$('fold').setAttribute('aria-expanded',!v)};$('fold').onclick=()=>fold(!$('panel').classList.contains('min'));
